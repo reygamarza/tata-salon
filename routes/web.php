@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Kapster\AntreanController;
+use App\Http\Controllers\Kasir\KunjunganController;
 use App\Http\Controllers\Pemilik\KapsterController;
 use App\Http\Controllers\Pemilik\LayananController;
 use App\Http\Controllers\Pemilik\RekapController;
@@ -42,9 +43,14 @@ Route::middleware(['auth', 'role:Pemilik'])->prefix('pemilik')->name('pemilik.')
 // KASIR
 // ========================
 Route::middleware(['auth', 'role:Kasir'])->prefix('kasir')->name('kasir.')->group(function () {
-    Route::get('/jadwal', fn () => view('kasir.jadwal'))->name('jadwal');
-    Route::get('/kunjungan/baru', fn () => view('kasir.kunjungan-baru'))->name('kunjungan.baru');
-    Route::get('/kunjungan/{kunjungan}', fn () => view('kasir.detail'))->name('kunjungan.detail');
+    Route::get('/jadwal', [KunjunganController::class, 'index'])->name('jadwal');
+    Route::get('/kunjungan/baru', [KunjunganController::class, 'create'])->name('kunjungan.baru');
+    Route::post('/kunjungan', [KunjunganController::class, 'store'])->name('kunjungan.store');
+    Route::get('/kunjungan/{kunjungan}', [KunjunganController::class, 'show'])->name('kunjungan.detail');
+    Route::post('/kunjungan/{kunjungan}/item', [KunjunganController::class, 'tambahItem'])->name('kunjungan.item.store');
+    Route::patch('/item/{detail}/status', [KunjunganController::class, 'updateStatusItem'])->name('item.status');
+    Route::post('/kunjungan/{kunjungan}/bayar', [KunjunganController::class, 'bayar'])->name('kunjungan.bayar');
+    Route::get('/kunjungan/{kunjungan}/nota', [KunjunganController::class, 'nota'])->name('kunjungan.nota');
 });
 
 // ========================
@@ -53,6 +59,7 @@ Route::middleware(['auth', 'role:Kasir'])->prefix('kasir')->name('kasir.')->grou
 Route::middleware(['auth', 'role:Kapster'])->prefix('kapster')->name('kapster.')->group(function () {
     Route::get('/antrean', [AntreanController::class, 'index'])->name('antrean');
     Route::patch('/item/{detail}/status', [AntreanController::class, 'updateStatus'])->name('item.status');
+    Route::post('/kunjungan/{kunjungan}/item', [AntreanController::class, 'tambahItem'])->name('kunjungan.item.store');
 });
 
 require __DIR__.'/auth.php';

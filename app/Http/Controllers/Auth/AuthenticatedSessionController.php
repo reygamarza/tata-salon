@@ -28,7 +28,15 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        $pengguna = Auth::user();
+        $role = $pengguna->role;
+
+        return match ($role) {
+            'Pemilik' => redirect()->route('pemilik.rekap'),
+            'Kasir'   => redirect()->route('kasir.jadwal'),
+            'Kapster' => redirect()->route('kapster.antrean'),
+            default   => redirect('/'),
+        };
     }
 
     /**

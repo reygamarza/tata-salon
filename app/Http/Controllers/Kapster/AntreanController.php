@@ -4,36 +4,47 @@ namespace App\Http\Controllers\Kapster;
 
 use App\Http\Controllers\Controller;
 use App\Models\DetailKunjungan;
+use App\Models\Kunjungan;
+use App\Models\Layanan;
+use App\Services\JadwalService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class AntreanController extends Controller
 {
+    public function __construct(
+        protected JadwalService $jadwalService
+    ) {}
+
     public function index(Request $request)
     {
-        $pengguna = Auth::user();
         $tanggal = $request->input('tanggal', now()->toDateString());
-        $kapster = $pengguna->kapster;
+        $kapster = auth()->user()->kapster;
 
         if (!$kapster) {
             abort(403, 'Akun ini belum terhubung dengan data kapster.');
         }
 
-        $antrean = DetailKunjungan::with(['kunjungan.pelanggan', 'layanan'])
+        $antrean = DetailKunjungan::with(['kunjungan.pelanggan', 'kunjungan.pembayaran', 'layanan'])
             ->where('id_kapster', $kapster->id_kapster)
             ->whereHas('kunjungan', fn ($q) => $q->whereDate('tanggal_kunjungan', $tanggal))
             ->orderBy('waktu_mulai')
             ->get();
 
-        return view('kapster.antrean', compact('tanggal', 'kapster', 'antrean'));
+        $ringkasan = [
+            'menunggu' => $antrean->where('status_layanan', 'Menunggu')->count(),
+            'diproses' => $antrean->where('status_layanan', 'Diproses')->count(),
+            'selesai'  => $antrean->where('status_layanan', 'Selesai')->count(),
+        ];
+
+        $layananAktif = Layanan::where('status_aktif', true)->orderBy('nama_layanan')->get();
+
+        return view('kapster.antrean', compact('tanggal', 'kapster', 'antrean', 'ringkasan', 'layananAktif'));
     }
 
     public function updateStatus(Request $request, DetailKunjungan $detail)
     {
-        $pengguna = Auth::user();
-        $kapster = $pengguna->kapster;
+        $kapster = auth()->user()->kapster;
 
-        // Pastikan kapster hanya bisa mengubah status tugasnya sendiri
         if (!$kapster || $detail->id_kapster !== $kapster->id_kapster) {
             abort(403, 'Anda tidak berhak mengubah status penugasan kapster lain.');
         }
@@ -54,9 +65,44 @@ class AntreanController extends Controller
                 $kunjungan->update(['status_kunjungan' => 'Siap Dibayar']);
             } elseif ($kunjungan->detail->contains('status_layanan', 'Diproses')) {
                 $kunjungan->update(['status_kunjungan' => 'Diproses']);
+            } else {
+                $kunjungan->update(['status_kunjungan' => 'Terjadwal']);
             }
         }
 
         return back()->with('success', 'Status layanan diperbarui menjadi ' . $data['status_layanan'] . '.');
+    }
+
+    public function tambahItem(Request $request, Kunjungan $kunjungan)
+    {
+        $kapster = auth()->user()->kapster;
+
+        if (!$kapster) {
+            abort(403, 'Akun ini belum terhubung dengan data kapster.');
+        }
+
+        if ($kunjungan->pembayaran) {
+            return back()->withErrors(['item' => 'Tidak dapat menambah layanan pada kunjungan yang sudah dibayar.']);
+        }
+
+        $data = $request->validate([
+            'id_layanan'  => ['required', 'exists:layanan,id_layanan'],
+            'waktu_mulai' => ['required', 'date'],
+        ]);
+
+        // Validasi BR-01 tetap dijalankan untuk kapster yang sedang login
+        $itemData = $this->jadwalService->siapkanItemLayanan(
+            $data['id_layanan'],
+            $kapster->id_kapster,
+            $data['waktu_mulai']
+        );
+
+        $kunjungan->detail()->create($itemData);
+
+        if ($kunjungan->status_kunjungan === 'Siap Dibayar') {
+            $kunjungan->update(['status_kunjungan' => 'Diproses']);
+        }
+
+        return back()->with('success', 'Layanan tambahan (Add-on) berhasil ditambahkan ke tagihan pelanggan.');
     }
 }
