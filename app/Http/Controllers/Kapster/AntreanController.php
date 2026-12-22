@@ -9,6 +9,7 @@ use App\Models\Layanan;
 use App\Services\JadwalService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class AntreanController extends Controller
 {
@@ -108,5 +109,65 @@ class AntreanController extends Controller
         }
 
         return back()->with('success', 'Layanan tambahan (Add-on) berhasil ditambahkan ke tagihan pelanggan.');
+    }
+
+    public function riwayat(Request $request)
+    {
+        $pengguna = Auth::user();
+        $kapster = $pengguna->kapster;
+
+        if (!$kapster) {
+            abort(403, 'Akun ini belum terhubung dengan data kapster.');
+        }
+
+        $dari = $request->input('dari', now()->startOfMonth()->toDateString());
+        $sampai = $request->input('sampai', now()->toDateString());
+
+        $riwayat = DetailKunjungan::with(['kunjungan.pelanggan', 'layanan'])
+            ->where('id_kapster', $kapster->id_kapster)
+            ->where('status_layanan', 'Selesai')
+            ->whereHas('kunjungan', function ($q) use ($dari, $sampai) {
+                $q->whereDate('tanggal_kunjungan', '>=', $dari)
+                  ->whereDate('tanggal_kunjungan', '<=', $sampai);
+            })
+            ->orderByDesc('waktu_mulai')
+            ->get();
+
+        $totalLayanan = $riwayat->count();
+        $totalNilaiJasa = $riwayat->sum('harga_satuan');
+
+        return view('kapster.riwayat', compact('kapster', 'dari', 'sampai', 'riwayat', 'totalLayanan', 'totalNilaiJasa'));
+    }
+
+    public function akun()
+    {
+        $user = Auth::user();
+        $kapster = $user->kapster;
+
+        if (!$kapster) {
+            abort(403, 'Akun ini belum terhubung dengan data kapster.');
+        }
+
+        return view('kapster.akun', compact('user', 'kapster'));
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $data = $request->validate([
+            'password_lama' => ['required'],
+            'password_baru' => ['required', 'string', 'min:6', 'confirmed'],
+        ]);
+
+
+        /** @var \App\Models\Pengguna $user */
+        $user = Auth::user();
+
+        if (!Hash::check($data['password_lama'], $user->password)) {
+            return back()->withErrors(['password_lama' => 'Password lama tidak sesuai.']);
+        }
+
+        $user->update(['password' => Hash::make($data['password_baru'])]);
+
+        return back()->with('success', 'Password berhasil diperbarui.');
     }
 }

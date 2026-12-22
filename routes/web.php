@@ -68,6 +68,9 @@ Route::middleware(['auth', 'role:Kapster'])->prefix('kapster')->name('kapster.')
     Route::get('/antrean', [AntreanController::class, 'index'])->name('antrean');
     Route::patch('/item/{detail}/status', [AntreanController::class, 'updateStatus'])->name('item.status');
     Route::post('/kunjungan/{kunjungan}/item', [AntreanController::class, 'tambahItem'])->name('kunjungan.item.store');
-});
 
+    Route::get('/riwayat', [AntreanController::class, 'riwayat'])->name('riwayat');
+    Route::get('/akun', [AntreanController::class, 'akun'])->name('akun');
+    Route::patch('/akun/password', [AntreanController::class, 'updatePassword'])->name('akun.password');
+});
 require __DIR__.'/auth.php';

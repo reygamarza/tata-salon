@@ -60,7 +60,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
-                    @foreach($performaKapster as$pk)
+                    @foreach($performaKapster as $pk)
                         <tr class="hover:bg-[#FCF7F8] transition">
                             <td class="px-5 py-3 font-medium text-gray-900">{{ $pk->kapster->nama_kapster ?? '-' }}</td>
                             <td class="px-5 py-3 text-gray-700">{{ $pk->jumlah_layanan }} layanan</td>
@@ -89,7 +89,7 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
-                @forelse($transaksi as$trx)
+                @forelse($transaksi as $trx)
                     <tr class="hover:bg-[#FCF7F8] transition">
                         <td class="px-5 py-3.5 font-semibold text-gray-900">{{ $trx->no_nota }}</td>
                         <td class="px-5 py-3.5 text-gray-700">{{ $trx->kunjungan->pelanggan->nama_pelanggan ?? '-' }}</td>
