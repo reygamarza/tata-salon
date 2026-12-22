@@ -42,6 +42,8 @@ Route::middleware(['auth', 'role:Pemilik'])->prefix('pemilik')->name('pemilik.')
     Route::get('/akun', [AkunController::class, 'index'])->name('akun');
     Route::post('/akun', [AkunController::class, 'store'])->name('akun.store');
     Route::patch('/akun/{pengguna}/reset', [AkunController::class, 'resetPassword'])->name('akun.reset');
+
+    Route::get('/rekap/export', [RekapController::class, 'exportCsv'])->name('rekap.export');
 });
 
 // ========================
