@@ -37,19 +37,21 @@ class KunjunganController extends Controller
     {
         $layanan = Layanan::where('status_aktif', true)->orderBy('nama_layanan')->get();
         $kapster = Kapster::where('status_aktif', true)->orderBy('nama_kapster')->get();
+        $pelangganLama = Pelanggan::orderBy('nama_pelanggan')->get();
 
-        return view('kasir.kunjungan-baru', compact('layanan', 'kapster'));
+        return view('kasir.kunjungan-baru', compact('layanan', 'kapster', 'pelangganLama'));
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'nama_pelanggan'  => ['required', 'string', 'max:100'],
-            'no_hp'           => ['nullable', 'string', 'max:15'],
-            'jenis_kunjungan' => ['required', 'in:Reservasi,Walk-in'],
-            'id_layanan'      => ['required', 'exists:layanan,id_layanan'],
-            'id_kapster'      => ['required', 'exists:kapster,id_kapster'],
-            'waktu_mulai'     => ['required', 'date'],
+            'id_pelanggan_lama' => ['nullable', 'exists:pelanggan,id_pelanggan'],
+            'nama_pelanggan'    => ['required_without:id_pelanggan_lama', 'nullable', 'string', 'max:100'],
+            'no_hp'             => ['nullable', 'string', 'max:15'],
+            'jenis_kunjungan'   => ['required', 'in:Reservasi,Walk-in'],
+            'id_layanan'        => ['required', 'exists:layanan,id_layanan'],
+            'id_kapster'        => ['required', 'exists:kapster,id_kapster'],
+            'waktu_mulai'       => ['required', 'date'],
         ]);
 
         // Validasi BR-01 & hitung waktu_selesai + snapshot harga_satuan
@@ -60,17 +62,22 @@ class KunjunganController extends Controller
         );
 
         $kunjungan = DB::transaction(function () use ($data, $itemData) {
-            $pelanggan = Pelanggan::create([
-                'nama_pelanggan' => $data['nama_pelanggan'],
-                'no_hp'          => $data['no_hp'],
-            ]);
+            if (!empty($data['id_pelanggan_lama'])) {
+                $idPelanggan = $data['id_pelanggan_lama'];
+            } else {
+                $pelanggan = Pelanggan::create([
+                    'nama_pelanggan' => $data['nama_pelanggan'],
+                    'no_hp'          => $data['no_hp'],
+                ]);
+                $idPelanggan = $pelanggan->id_pelanggan;
+            }
 
             $tanggal = $itemData['waktu_mulai']->toDateString();
             $noAntrean = Kunjungan::whereDate('tanggal_kunjungan', $tanggal)->max('no_antrean') + 1;
 
             $pengguna = Auth::user();
             $kunjungan = Kunjungan::create([
-                'id_pelanggan'      => $pelanggan->id_pelanggan,
+                'id_pelanggan'      => $idPelanggan,
                 'id_pengguna'       => $pengguna->id_pengguna,
                 'jenis_kunjungan'   => $data['jenis_kunjungan'],
                 'tanggal_kunjungan' => $tanggal,
@@ -85,6 +92,18 @@ class KunjunganController extends Controller
 
         return redirect()->route('kasir.kunjungan.detail', $kunjungan)
             ->with('success', 'Kunjungan berhasil dicatat (Antrean #' . $kunjungan->no_antrean . ').');
+    }
+
+    public function batal(Kunjungan $kunjungan)
+    {
+        if ($kunjungan->pembayaran) {
+            return back()->withErrors(['batal' => 'Kunjungan yang sudah dibayar tidak dapat dibatalkan.']);
+        }
+
+        $kunjungan->update(['status_kunjungan' => 'Batal']);
+
+        return redirect()->route('kasir.jadwal')
+            ->with('success', 'Kunjungan #' . $kunjungan->no_antrean . ' berhasil dibatalkan.');
     }
 
     public function show(Kunjungan $kunjungan)

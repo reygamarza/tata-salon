@@ -56,6 +56,7 @@ Route::middleware(['auth', 'role:Kasir'])->prefix('kasir')->name('kasir.')->grou
     Route::patch('/item/{detail}/status', [KunjunganController::class, 'updateStatusItem'])->name('item.status');
     Route::post('/kunjungan/{kunjungan}/bayar', [KunjunganController::class, 'bayar'])->name('kunjungan.bayar');
     Route::get('/kunjungan/{kunjungan}/nota', [KunjunganController::class, 'nota'])->name('kunjungan.nota');
+    Route::patch('/kunjungan/{kunjungan}/batal', [KunjunganController::class, 'batal'])->name('kunjungan.batal');
 });
 
 // ========================

@@ -91,12 +91,23 @@
         </div>
 
         <!-- Panel Pembayaran -->
-        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm h-fit">
+        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm h-fit"
+            x-data="{
+                metode: 'Tunai',
+                total: {{ (int) $kunjungan->total_tagihan }},
+                diterima: {{ (int) $kunjungan->total_tagihan }},
+                get kembalian() { return Math.max(0, this.diterima - this.total); },
+                formatRp(val) { return 'Rp ' + Number(val || 0).toLocaleString('id-ID'); }
+            }">
             <h3 class="text-sm font-semibold text-gray-800 mb-2">Pembayaran</h3>
             <p class="text-xs text-gray-500">Total Tagihan</p>
             <p class="text-3xl font-bold text-[#7A233E] mb-5">Rp {{ number_format($kunjungan->total_tagihan, 0, ',', '.') }}</p>
 
-            @if($kunjungan->pembayaran)
+            @if($kunjungan->status_kunjungan === 'Batal')
+                <div class="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                    Kunjungan ini telah dibatalkan.
+                </div>
+            @elseif($kunjungan->pembayaran)
                 <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 mb-4 space-y-1">
                     <p><strong>No. Nota:</strong> {{ $kunjungan->pembayaran->no_nota }}</p>
                     <p><strong>Metode:</strong> {{ $kunjungan->pembayaran->metode_bayar }}</p>
@@ -112,11 +123,22 @@
                         <label class="block text-xs text-gray-600 mb-2">Metode Pembayaran</label>
                         <div class="flex gap-4 text-sm">
                             <label class="flex items-center gap-1.5">
-                                <input type="radio" name="metode_bayar" value="Tunai" checked> Tunai
+                                <input type="radio" name="metode_bayar" value="Tunai" x-model="metode"> Tunai
                             </label>
                             <label class="flex items-center gap-1.5">
-                                <input type="radio" name="metode_bayar" value="Non-tunai"> Non-tunai
+                                <input type="radio" name="metode_bayar" value="Non-tunai" x-model="metode"> Non-tunai
                             </label>
+                        </div>
+                    </div>
+
+                    <div x-show="metode === 'Tunai'" class="space-y-2 p-3 rounded-lg bg-gray-50 border border-gray-200">
+                        <div>
+                            <label class="block text-xs text-gray-600 mb-1">Uang Diterima (Rp)</label>
+                            <input type="number" x-model.number="diterima" min="0" class="w-full rounded-lg border-gray-300 text-sm">
+                        </div>
+                        <div class="flex justify-between text-xs pt-1">
+                            <span class="text-gray-500">Kembalian</span>
+                            <span class="font-bold text-emerald-700" x-text="formatRp(kembalian)"></span>
                         </div>
                     </div>
 
@@ -130,6 +152,14 @@
                     @if(!$kunjungan->siap_dibayar)
                         <p class="text-[11px] text-gray-400">Aktif jika semua item layanan berstatus Selesai (BR-02).</p>
                     @endif
+                </form>
+
+                <form method="POST" action="{{ route('kasir.kunjungan.batal', $kunjungan) }}" onsubmit="return confirm('Yakin batalkan kunjungan ini?')" class="mt-4 pt-4 border-t border-gray-100">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="w-full px-4 py-2 rounded-lg border border-red-200 text-red-600 text-xs font-medium hover:bg-red-50">
+                        Batalkan Kunjungan (No-show / Cancel)
+                    </button>
                 </form>
             @endif
         </div>
