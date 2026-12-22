@@ -125,9 +125,12 @@ class DatabaseSeeder extends Seeder
             $bayar = null,
             $nota = null
         ) use ($kasir, $kapsterMap, $layananMap) {
+            $noAntrean = Kunjungan::whereDate('tanggal_kunjungan', $tanggal->toDateString())->count() + 1;
+
             $kunjungan = Kunjungan::create([
                 'id_pelanggan' => $pelanggan->id_pelanggan,
                 'id_pengguna' => $kasir->id_pengguna,
+                'no_antrean' => $noAntrean,
                 'tanggal_kunjungan' => $tanggal->toDateString(),
                 'jenis_kunjungan' => $jenis,
                 'status_kunjungan' => $statusKunjungan,
@@ -156,6 +159,7 @@ class DatabaseSeeder extends Seeder
             if ($bayar && $nota) {
                 Pembayaran::create([
                     'id_kunjungan' => $kunjungan->id_kunjungan,
+                    'id_pengguna' => $kasir->id_pengguna,
                     'no_nota' => $nota,
                     'tanggal_bayar' => $tanggal->copy()->setTime(17, 0),
                     'total_bayar' => $total,
@@ -169,7 +173,7 @@ class DatabaseSeeder extends Seeder
         $buatKunjungan(
             $pelangganMap['Aliya Putri'],
             $twoDaysAgo,
-            'Reservasi (WA/Telepon)',
+            'Reservasi',
             'Selesai',
             [
                 ['layanan' => 'Coloring (Full)', 'kapster' => 'adri', 'jam' => '10:00', 'status' => 'Selesai'],
@@ -195,7 +199,7 @@ class DatabaseSeeder extends Seeder
         $buatKunjungan(
             $pelangganMap['Aliyyah'],
             $yesterday,
-            'Reservasi (WA/Telepon)',
+            'Reservasi',
             'Selesai',
             [
                 ['layanan' => 'Creambath Traditional', 'kapster' => 'calvin', 'jam' => '14:00', 'status' => 'Selesai'],
@@ -221,7 +225,7 @@ class DatabaseSeeder extends Seeder
         $buatKunjungan(
             $pelangganMap['Resyani'],
             $today,
-            'Reservasi (WA/Telepon)',
+            'Reservasi',
             'Selesai',
             [
                 ['layanan' => 'Blow & Styling', 'kapster' => 'adri', 'jam' => '10:00', 'status' => 'Selesai'],
@@ -247,7 +251,7 @@ class DatabaseSeeder extends Seeder
         $buatKunjungan(
             $pelangganMap['Alisya'],
             $today,
-            'Reservasi (WA/Telepon)',
+            'Reservasi',
             'Diproses',
             [
                 ['layanan' => 'Creambath Traditional', 'kapster' => 'adri', 'jam' => '13:30', 'status' => 'Diproses'],
@@ -258,7 +262,7 @@ class DatabaseSeeder extends Seeder
         $buatKunjungan(
             $pelangganMap['Jubaedah'],
             $today,
-            'Reservasi (WA/Telepon)',
+            'Reservasi',
             'Terjadwal',
             [
                 ['layanan' => 'Cuci & Catok', 'kapster' => 'adri', 'jam' => '15:00', 'status' => 'Menunggu'],
@@ -269,7 +273,7 @@ class DatabaseSeeder extends Seeder
         $buatKunjungan(
             $pelangganMap['Nadia'],
             $today,
-            'Reservasi (WA/Telepon)',
+            'Reservasi',
             'Batal',
             [
                 ['layanan' => 'Potong Rambut', 'kapster' => 'naila', 'jam' => '16:00', 'status' => 'Menunggu'],
