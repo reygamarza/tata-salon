@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Kapster\AntreanController;
 use App\Http\Controllers\Pemilik\KapsterController;
 use App\Http\Controllers\Pemilik\LayananController;
 use App\Http\Controllers\Pemilik\RekapController;
@@ -50,7 +51,8 @@ Route::middleware(['auth', 'role:Kasir'])->prefix('kasir')->name('kasir.')->grou
 // KAPSTER
 // ========================
 Route::middleware(['auth', 'role:Kapster'])->prefix('kapster')->name('kapster.')->group(function () {
-    Route::get('/antrean', fn () => view('kapster.antrean'))->name('antrean');
+    Route::get('/antrean', [AntreanController::class, 'index'])->name('antrean');
+    Route::patch('/item/{detail}/status', [AntreanController::class, 'updateStatus'])->name('item.status');
 });
 
 require __DIR__.'/auth.php';
