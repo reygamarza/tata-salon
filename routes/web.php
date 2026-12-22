@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Pemilik\KapsterController;
+use App\Http\Controllers\Pemilik\LayananController;
+use App\Http\Controllers\Pemilik\RekapController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -21,9 +24,17 @@ Route::get('/', function () {
 // PEMILIK
 // ========================
 Route::middleware(['auth', 'role:Pemilik'])->prefix('pemilik')->name('pemilik.')->group(function () {
-    Route::get('/rekap', fn () => view('pemilik.rekap'))->name('rekap');
-    Route::get('/layanan', fn () => view('pemilik.layanan'))->name('layanan');
-    Route::get('/kapster', fn () => view('pemilik.kapster'))->name('kapster');
+    Route::get('/rekap', [RekapController::class, 'index'])->name('rekap');
+
+    Route::get('/layanan', [LayananController::class, 'index'])->name('layanan');
+    Route::post('/layanan', [LayananController::class, 'store'])->name('layanan.store');
+    Route::put('/layanan/{layanan}', [LayananController::class, 'update'])->name('layanan.update');
+    Route::patch('/layanan/{layanan}/toggle', [LayananController::class, 'toggle'])->name('layanan.toggle');
+
+    Route::get('/kapster', [KapsterController::class, 'index'])->name('kapster');
+    Route::post('/kapster', [KapsterController::class, 'store'])->name('kapster.store');
+    Route::put('/kapster/{kapster}', [KapsterController::class, 'update'])->name('kapster.update');
+    Route::patch('/kapster/{kapster}/toggle', [KapsterController::class, 'toggle'])->name('kapster.toggle');
 });
 
 // ========================
