@@ -8,6 +8,7 @@ use App\Models\Kunjungan;
 use App\Models\Layanan;
 use App\Services\JadwalService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AntreanController extends Controller
 {
@@ -17,8 +18,9 @@ class AntreanController extends Controller
 
     public function index(Request $request)
     {
+        $pengguna = Auth::user();
         $tanggal = $request->input('tanggal', now()->toDateString());
-        $kapster = auth()->user()->kapster;
+        $kapster = $pengguna->kapster;
 
         if (!$kapster) {
             abort(403, 'Akun ini belum terhubung dengan data kapster.');
@@ -43,7 +45,8 @@ class AntreanController extends Controller
 
     public function updateStatus(Request $request, DetailKunjungan $detail)
     {
-        $kapster = auth()->user()->kapster;
+        $pengguna = Auth::user();
+        $kapster = $pengguna->kapster;
 
         if (!$kapster || $detail->id_kapster !== $kapster->id_kapster) {
             abort(403, 'Anda tidak berhak mengubah status penugasan kapster lain.');
@@ -75,7 +78,8 @@ class AntreanController extends Controller
 
     public function tambahItem(Request $request, Kunjungan $kunjungan)
     {
-        $kapster = auth()->user()->kapster;
+        $pengguna = Auth::user();
+        $kapster = $pengguna->kapster;
 
         if (!$kapster) {
             abort(403, 'Akun ini belum terhubung dengan data kapster.');

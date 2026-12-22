@@ -33,6 +33,10 @@
                            class="block px-4 py-2.5 rounded-lg transition {{ request()->routeIs('pemilik.kapster') ? 'bg-white/20 font-semibold' : 'text-white/85 hover:bg-white/10' }}">
                             Data Kapster
                         </a>
+                        <a href="{{ route('pemilik.akun') }}"
+                            class="block px-4 py-2.5 rounded-lg transition {{ request()->routeIs('pemilik.akun') ? 'bg-white/20 font-semibold' : 'text-white/85 hover:bg-white/10' }}">
+                            Kelola Akun
+                        </a>
                     @elseif(auth()->user()->role === 'Kasir')
                         <a href="{{ route('kasir.jadwal') }}"
                            class="block px-4 py-2.5 rounded-lg transition {{ request()->routeIs('kasir.jadwal') ? 'bg-white/20 font-semibold' : 'text-white/85 hover:bg-white/10' }}">

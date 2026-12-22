@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Kapster\AntreanController;
 use App\Http\Controllers\Kasir\KunjunganController;
+use App\Http\Controllers\Pemilik\AkunController;
 use App\Http\Controllers\Pemilik\KapsterController;
 use App\Http\Controllers\Pemilik\LayananController;
 use App\Http\Controllers\Pemilik\RekapController;
@@ -37,6 +38,10 @@ Route::middleware(['auth', 'role:Pemilik'])->prefix('pemilik')->name('pemilik.')
     Route::post('/kapster', [KapsterController::class, 'store'])->name('kapster.store');
     Route::put('/kapster/{kapster}', [KapsterController::class, 'update'])->name('kapster.update');
     Route::patch('/kapster/{kapster}/toggle', [KapsterController::class, 'toggle'])->name('kapster.toggle');
+
+    Route::get('/akun', [AkunController::class, 'index'])->name('akun');
+    Route::post('/akun', [AkunController::class, 'store'])->name('akun.store');
+    Route::patch('/akun/{pengguna}/reset', [AkunController::class, 'resetPassword'])->name('akun.reset');
 });
 
 // ========================
