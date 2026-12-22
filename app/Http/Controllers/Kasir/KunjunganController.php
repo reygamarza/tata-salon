@@ -181,7 +181,7 @@ class KunjunganController extends Controller
 
         if (!$kunjungan->pembayaran) {
             return redirect()->route('kasir.kunjungan.detail', $kunjungan)
-                ->withErrors(['pembayaran' => 'BR-02: Nota hanya dapat dicetak setelah transaksi Selesai dibayar.']);
+                ->withErrors(['pembayaran' => 'Nota hanya dapat dicetak setelah pembayaran selesai dikonfirmasi.']);
         }
 
         return view('kasir.nota', compact('kunjungan'));

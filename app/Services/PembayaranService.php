@@ -9,10 +9,9 @@ use Illuminate\Validation\ValidationException;
 
 class PembayaranService
 {
-    public function prosesPembayaran(Kunjungan $kunjungan, string $metodeBayar, int $idKasir): Pembayaran
+    public function prosesPembayaran(Kunjungan $kunjungan, string $metodeBayar, int$idKasir): Pembayaran
     {
-        return DB::transaction(function () use ($kunjungan, $metodeBayar, $idKasir) {
-            $kunjungan->load('detail');
+        return DB::transaction(function () use ($kunjungan,$metodeBayar, $idKasir) {$kunjungan->load('detail');
 
             if ($kunjungan->detail->isEmpty()) {
                 throw ValidationException::withMessages([
@@ -20,11 +19,11 @@ class PembayaranService
                 ]);
             }
 
-            // Validasi BR-02: Semua item harus Selesai
-            $belumSelesai = $kunjungan->detail->where('status_layanan', '!=', 'Selesai');
+            // Semua layanan harus berstatus Selesai sebelum pembayaran diproses
+            $belumSelesai =$kunjungan->detail->where('status_layanan', '!=', 'Selesai');
             if ($belumSelesai->isNotEmpty()) {
                 throw ValidationException::withMessages([
-                    'pembayaran' => 'BR-02: Masih ada item layanan yang belum berstatus Selesai.',
+                    'pembayaran' => 'Semua layanan harus selesai dikerjakan sebelum pembayaran dapat diproses.',
                 ]);
             }
 
@@ -34,9 +33,8 @@ class PembayaranService
                 ]);
             }
 
-            $totalBayar = $kunjungan->detail->sum('harga_satuan');
-            $tanggal = now();
-            $urutan = Pembayaran::whereDate('tanggal_bayar', $tanggal->toDateString())->count() + 1;
+            $totalBayar = $kunjungan->detail->sum('harga_satuan');$tanggal = now();
+            $urutan = Pembayaran::whereDate('tanggal_bayar',$tanggal->toDateString())->count() + 1;
             $noNota = 'NOTA-' . $tanggal->format('Ymd') . '-' . str_pad($urutan, 4, '0', STR_PAD_LEFT);
 
             $pembayaran = Pembayaran::create([

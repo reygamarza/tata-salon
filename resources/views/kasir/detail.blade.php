@@ -18,7 +18,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Daftar Item Layanan -->
         <div class="lg:col-span-2 space-y-4">
-            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-x-auto">
                 <table class="w-full text-sm text-left">
                     <thead class="bg-gray-50 text-gray-600 border-b">
                         <tr>
@@ -58,7 +58,7 @@
             </div>
 
             @if(!$kunjungan->pembayaran)
-                <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
                     <h3 class="text-sm font-semibold text-gray-800 mb-3">+ Tambah Item Layanan (Add-on)</h3>
                     <form method="POST" action="{{ route('kasir.kunjungan.item.store', $kunjungan) }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
                         @csrf
@@ -91,7 +91,7 @@
         </div>
 
         <!-- Panel Pembayaran -->
-        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm h-fit"
+        <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm h-fit"
             x-data="{
                 metode: 'Tunai',
                 total: {{ (int) $kunjungan->total_tagihan }},
@@ -150,7 +150,7 @@
                     </button>
 
                     @if(!$kunjungan->siap_dibayar)
-                        <p class="text-[11px] text-gray-400">Aktif jika semua item layanan berstatus Selesai (BR-02).</p>
+                        <p class="text-[11px] text-gray-400">Tombol aktif setelah seluruh layanan selesai dikerjakan.</p>
                     @endif
                 </form>
 
